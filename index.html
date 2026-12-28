@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carrera de observación</title>
+<meta name="claude:search" content="Carrera de observación de cumpleaños dentro de una casa, tipo búsqueda del tesoro con 11 pistas y 11 regalos. La pantalla principal muestra el acertijo, un código QR y una casa cuyas ventanas se abren con cada regalo. Todos los celulares ven la misma pista y un botón de listo los llama de vuelta al inicio. Incluye vista del organizador para editar pistas y escondites. Montañas, madera y techo rojo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Cabin:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--cielo:#2b86bd;--noche:#12405f;--verde:#2f7a45;--bosque:#1b5232;--madera:#8a5530;--cafe:#4a2a17;--rojo:#cf2e26;--tinta:#2b1a10}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--cielo);color:var(--tinta);font:17px/1.45 Cabin,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2,.slab{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.1}
+button{font:700 17px/1.15 Cabin,system-ui,sans-serif;min-height:46px;padding:10px 16px;border:0;border-radius:10px;background:#dcebf4;color:var(--noche);cursor:pointer;touch-action:manipulation}
+button.rojo{background:var(--rojo);color:#fff;font-size:21px;min-height:60px}
+button.menos{font-size:15px;min-height:44px;background:none;padding:6px 10px;text-decoration:underline}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--noche);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+input[type=text],textarea{font:600 17px/1.4 Cabin,system-ui,sans-serif;width:100%;border:2px solid var(--madera);border-radius:10px;padding:10px 12px;background:#fff;color:var(--tinta)}
+.verso{font-weight:700;line-height:1.35;color:var(--noche);white-space:pre-line;overflow-wrap:break-word}
+.ayuda{background:#dcebf4;color:var(--noche);border-radius:12px;padding:12px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#base{min-height:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+#panel{background:#fff;padding:26px clamp(18px,2.4vw,40px);display:flex;flex-direction:column;gap:16px}
+#panel h1{font-size:clamp(32px,3.1vw,54px);color:var(--bosque)}#panel .sub{font-size:clamp(18px,1.45vw,25px)}
+.info{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:20px;color:var(--bosque);font-variant-numeric:tabular-nums}
+#panel .verso{font-size:clamp(24px,2.5vw,46px)}#panel .ayuda{font-size:clamp(17px,1.45vw,25px)}
+.lleva{margin-top:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--cafe);color:#fff;border-radius:16px;padding:14px}
+.lleva h2{font-size:21px;margin-bottom:4px}
+#qr{background:#fff;padding:6px;width:clamp(130px,13vw,220px);aspect-ratio:1;min-height:0;border-radius:10px}#qr svg{display:block;width:100%;height:100%}
+.gente{font-size:16px;color:#fff;overflow-wrap:anywhere}
+.podio{list-style:none;margin:0;padding:0;font-size:20px;font-weight:700}.podio li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:2px solid #e4d8cf}
+.red{font-weight:700;color:var(--rojo)}
+
+#escena{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px clamp(12px,3.4vw,60px) 34px;overflow:hidden}
+.monte{position:absolute;inset:0;width:100%;height:100%}
+.casa{position:relative;width:100%;max-width:900px;margin:0 auto}
+.techo{display:block;width:108%;margin:0 -4% -2px}
+.muro{background:var(--madera) repeating-linear-gradient(#0000 0 25px,#6d4125 25px 28px);padding:clamp(12px,2vw,30px);display:grid;gap:clamp(8px,1.4vw,22px);border-bottom:12px solid var(--cafe)}
+.ven{position:relative;height:clamp(92px,21vh,190px);background:#1f5f88;border:5px solid #fff;border-radius:6px 6px 2px 2px;display:grid;place-items:center;overflow:hidden;color:#fff}
+.ven b{font:400 clamp(24px,2.6vw,44px)/1 "Alfa Slab One",Rockwell,serif}
+.ven.cerr::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 calc(50% - 2px),#12405f 0 calc(50% + 2px),#0000 0),repeating-linear-gradient(#2b86bd 0 9px,#23719f 9px 12px)}.ven.cerr b{position:relative;background:#12405f;border-radius:8px;padding:6px 9px}
+.ven.va{background:var(--rojo);animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{box-shadow:0 0 0 7px #fff8}}
+.ven.si{background:#fff;color:var(--tinta);grid-template-rows:minmax(0,1fr) auto;padding:6px 3px 4px}.ven.si svg{width:100%;height:100%}.ven.si span{font-weight:700;font-size:clamp(13px,1vw,17px);line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.puerta{height:clamp(92px,21vh,190px);background:var(--bosque);border:5px solid var(--cafe);border-bottom:0;border-radius:40% 40% 0 0/22% 22% 0 0;position:relative}.puerta::after{content:"";position:absolute;right:12%;top:52%;width:9px;height:9px;border-radius:50%;background:#fff}
+@media(max-width:899px){#base{display:block}#panel{padding:20px 16px}.lleva{margin-top:0}#escena{padding:26px 18px 26px}.muro{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ven,.puerta{height:92px}}
+@media(min-width:900px){#panel{min-height:100vh}#escena{position:sticky;top:0;height:100vh;min-height:560px}}
+body.demo #panel{padding-bottom:84px}body.demo #escena{padding-bottom:84px}
+</style>
+<main id="base" hidden>
+  <section id="panel" aria-live="polite"></section>
+  <section id="escena" aria-label="Regalos encontrados">
+    <svg class="monte" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#paisaje"/></svg>
+    <div class="casa">
+      <svg class="techo" viewBox="0 0 1000 190" aria-hidden="true"><path fill="#4a2a17" d="M735 20h72v120h-72z"/><path fill="#6d4125" d="M735 20h28v120h-28z"/><path fill="#cf2e26" d="M160 50h680l160 118H0z"/><path fill="#a61f1a" d="M840 50l160 118H790L690 50z"/><path fill="#e4574b" d="M160 50h680l12 9H148z"/><path stroke="#a61f1a" stroke-width="4" d="M106 90h628M54 128h704"/><g id="band"></g></svg>
+      <div class="muro" id="muro"></div>
+    </div>
+  </section>
+</main>
+
+<style>
+#cel{min-height:100dvh;display:flex;flex-direction:column;max-width:620px;margin:auto;background:#fff}
+#cel .cab{position:relative;height:140px;flex:none;overflow:hidden;display:flex;align-items:flex-end;padding:12px 18px;color:#fff}
+#cel .cab .slab{position:relative;font-size:28px;text-shadow:0 2px 0 var(--bosque)}
+#cu{flex:1;display:flex;flex-direction:column;gap:16px;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+#cu h1{font-size:clamp(32px,9.6vw,48px);color:var(--bosque)}#cu .verso{font-size:clamp(23px,6.6vw,32px)}#cu p{font-size:19px}
+#cu .fin{margin-top:auto;display:grid;gap:10px}#cu form{display:grid;gap:12px}#cu input{height:56px;font-size:21px}
+#cel.vuelve{background:var(--rojo);color:#fff}#cel.vuelve h1{color:#fff}#cu .bandera{width:120px;display:block}
+#cel.feliz{background:var(--bosque);color:#fff}#cel.feliz h1{color:#fff}
+.avi{background:var(--cafe);color:#fff;font-weight:700;padding:8px 18px;font-size:16px}
+body.demo #cel{min-height:0;height:100%;padding-bottom:62px}
+</style>
+<main id="cel" hidden>
+  <div class="cab"><svg class="monte" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#paisaje"/></svg><span class="slab" id="ctit"></span></div>
+  <p class="avi" id="cavi" role="status" hidden>Sin conexión. Reintentando…</p>
+  <div id="cu" aria-live="polite"></div>
+</main>
+
+<style>
+#org{background:#fff;min-height:100%;padding:24px max(16px,calc(50vw - 420px)) 100px}
+#org h1{font-size:34px;color:var(--bosque)}#org>p{margin-top:6px;max-width:64ch}
+#oest{background:var(--noche);color:#fff;border-radius:14px;padding:16px;margin:16px 0;display:grid;gap:10px}#oest b{font-size:20px}
+#olis{list-style:none;margin:14px 0;padding:0}
+#olis li{border-top:2px solid #e4d8cf;padding:14px 0;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px}
+#olis li.fuera{opacity:.7}#olis .num{font:400 30px/1.1 "Alfa Slab One",Rockwell,serif;color:var(--rojo)}#olis .fuera .num{color:var(--madera);font-size:20px}
+#olis label{font-weight:700;font-size:15px;display:block;margin-top:8px}#olis li>div:last-child>b{font-size:20px;display:block}
+#olis summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--noche);text-decoration:underline;cursor:pointer}
+#olis .verso{font-size:17px;margin-top:4px}
+#olis button{min-height:44px;font-size:15px;padding:8px 12px}#olis .fila{margin-top:8px}
+</style>
+<main id="org" hidden>
+  <h1>Organizador</h1><p>Aquí están las respuestas. No la muestres a los jugadores ni a la cumpleañera.</p>
+  <section id="oest"></section>
+  <h2 style="font-size:23px">Dónde esconder cada regalo</h2><p id="ocon"></p>
+  <ol id="olis"></ol>
+  <div class="fila"><button data-o="copia">Copiar lista de escondites</button><button data-o="nueva">Agregar otra pista</button><button data-o="orig">Volver a las pistas originales</button></div>
+</main>
+
+<style>
+#demo{position:fixed;inset:auto 0 0;z-index:5;background:var(--cafe);color:#fff;padding:8px 12px;display:flex;justify-content:center;align-items:center;gap:6px}
+#demo button{background:#6d4125;color:#fff;font-size:16px;padding:8px 12px}#demo [aria-pressed=true]{background:#fff;color:var(--cafe)}#demo :focus-visible{outline-color:#fff}
+dialog{border:0;border-radius:16px;padding:22px;width:min(540px,calc(100vw - 24px));max-height:92dvh;color:var(--tinta)}dialog::backdrop{background:#12405fcc}
+#gran svg{width:100%;height:auto;display:block}#url{overflow-wrap:anywhere;font-size:15px;margin:8px 0}dialog .fila{margin-top:14px}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+</style>
+<nav id="demo" aria-label="Vista de prueba" hidden><button data-v="base">Pantalla</button><button data-v="cel">Celular</button><button data-v="org">Organizador</button></nav>
+<canvas id="conf" hidden></canvas>
+<dialog id="dqr" aria-label="Código QR"><div id="gran"></div><p id="url"></p><div class="fila"><button id="cop">Copiar enlace</button><button data-c>Cerrar</button></div></dialog>
+<dialog id="dorg" aria-labelledby="ot"><h2 id="ot">Enlace del organizador</h2><p style="margin-top:8px">Muestra las respuestas y los escondites. Ábrelo en tu propio celular y no lo dejes en la pantalla.</p><div class="fila"><button class="rojo" id="ocop">Copiar enlace</button><button data-c>Cerrar</button></div></dialog>
+<dialog id="dsi" aria-labelledby="st"><h2 id="st"></h2><p id="sp" style="margin-top:8px"></p><div class="fila"><button class="rojo" id="ssi"></button><button data-c>Cancelar</button></div></dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gc" x2="0" y2="1"><stop stop-color="#2b86bd"/><stop offset="1" stop-color="#a5d8ec"/></linearGradient>
+<g id="pino"><path fill="#4a2a17" d="M-5 0h10v22H-5z"/><path fill="#1b5232" d="M0-100 24-58H13L34-28H20L44 4H-44L-20-28H-34L-13-58H-24z"/><path fill="#2f7a45" d="M0-100-24-58H-13L-34-28H-20L-44 4H-8L-3-60z"/></g>
+<g id="paisaje"><path fill="url(#gc)" d="M-1500-900h4000v1700h-4000z"/><g fill="#fff"><path d="M90 150q8-34 44-30 18-36 56-18 34-8 40 26 34 0 34 22zM690 100q8-28 38-26 16-30 48-14 30-4 34 20 26 0 28 20z"/></g>
+<path fill="#5fa3c7" d="M-1500 800V470L-300 420 40 300 170 380 330 190 470 340 600 250 770 390 930 270 1100 380 2500 460V800z"/><path fill="#fff" d="M330 190l64 69-32-8-26 26-24-24-38 14zM930 270l48 32-28 2-18 18-22-16-28 8z"/>
+<path fill="#4b9560" d="M-1500 800V560Q-200 470 120 540T560 500 1000 530 2500 520V800z"/><path fill="#2f7a45" d="M-1500 800V680Q0 590 380 660T1000 630 2500 660V800z"/>
+<use href="#pino" x="60" y="640"/><use href="#pino" x="150" y="670"/><use href="#pino" x="870" y="640"/><use href="#pino" x="955" y="675"/><use href="#pino" x="290" y="640"/><use href="#pino" x="700" y="640"/>
+<path fill="#1b5232" d="M-1500 800V750Q200 710 500 742T2500 740V800z"/></g>
+</defs></svg>
+
+<script src="juego.js"></script>
+<script src="qr.js"></script>
+<script>
+{
+const J=self.Juego,$=i=>document.getElementById(i),AB='ABCDEFGHJKMNPQRTUVWXYZ2346789';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const clave=n=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>AB[x%AB.length]).join('');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const copia=async(b,t)=>{const o=b.dataset.t||=b.textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;(b.closest('dialog')||document.body).append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}b.textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>b.textContent=o,1800)};
+const pregunta=(t,p,b,fn)=>{$('st').textContent=t;$('sp').textContent=p;$('ssi').textContent=b;$('ssi').onclick=()=>{$('dsi').close();fn()};$('dsi').showModal()};
+const onda=x=>157+14*Math.sin(x/160*Math.PI);$('band').innerHTML=`<path fill="none" stroke="#4a2a17" stroke-width="3" d="M${Array.from({length:50},(_,i)=>`${20+i*19.6} ${onda(20+i*19.6).toFixed(1)}`).join('L')}"/>`+Array.from({length:21},(_,i)=>{const x=44+i*45.6,y=onda(x)+8;return`<path fill="${['#fff','#2b86bd','#2f7a45'][i%3]}" d="M${x-15} ${y-8}h30l-15 30z"/>`}).join('');
+
+/* ---------- estado y conexión ---------- */
+let vista='base',RED=null,S=null,P=null,sala='',llave='',yo=null,conectado=false,es=null,desfase=0;
+const api=async(r,d)=>{const x=await fetch('api/'+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!x.ok)throw Object.assign(new Error(r),{st:x.status});return x.json()};
+const guarda=()=>{if(S)pon(RED?'carrera3-'+sala:'carrera3-demo',S)};
+const haz=async a=>{a={n:S?S.n:P?.n,...a};
+  if(!RED){if(J.aplica(S,a,vista==='cel'?yo.nombre:'')){guarda();P=J.publica(S,yo.nombre?[yo.nombre]:[]);pinta()}return}
+  try{await api('accion',llave?{sala,clave:llave,a}:{sala,pid:yo.pid,a})}catch{conectado=false;pinta();setTimeout(conecta,800)}};
+let inten=0;
+const conecta=async()=>{const yoI=++inten;es?.close();
+  const otra=()=>setTimeout(()=>{if(yoI===inten)conecta()},2500);
+  try{if(llave)await api('crear',{sala,clave:llave,s:S||undefined});else await api('unirse',{sala,pid:yo.pid,nombre:yo.nombre})}
+  catch(x){conectado=false;pinta();return otra()}
+  if(yoI!==inten)return;
+  es=new EventSource('api/eventos?'+new URLSearchParams(llave?{sala,clave:llave}:{sala,pid:yo.pid}));
+  es.onmessage=e=>{if(yoI!==inten)return;const d=JSON.parse(e.data);conectado=true;desfase=d.ahora-Date.now();if(d.s)S=d.s;P=d;if(llave)guarda();pinta()};
+  es.onerror=()=>{if(yoI!==inten)return;conectado=false;es.close();pinta();otra()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RED&&(llave||yo?.nombre)){conecta();despierta()}});
+const despierta=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}};
+const base=()=>{const u=new URL(location.href);u.hash='';if(RED?.ip&&/^(localhost|127\.|\[::1\])/.test(u.hostname))u.hostname=RED.ip;return u.href.replace(/#$/,'')};
+const enlace=()=>`${base()}#jugar-${sala}`;
+const qr=u=>{if(!self.qrcode)return'';const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true})};
+const reloj=()=>{if(!P?.t0)return'';const s=Math.max(0,Math.floor(((P.t1||Date.now()+desfase)-P.t0)/1000)),z=x=>String(x).padStart(2,'0');return(s>=3600?Math.floor(s/3600)+':':'')+z(Math.floor(s/60)%60)+':'+z(s%60)};
+setInterval(()=>{if($('tpo'))$('tpo').textContent=reloj()},1000);
+
+/* ---------- pantalla principal ---------- */
+const regalo=i=>{const c=[['#cf2e26','#a61f1a','#fff'],['#2b86bd','#1f5f88','#fff'],['#2f7a45','#1b5232','#fff'],['#8a5530','#6d4125','#fff']][i%4];return`<svg viewBox="0 0 80 70" aria-hidden="true"><path fill="${c[0]}" d="M12 34h56v34H12z"/><path fill="${c[1]}" d="M52 34h16v34H52z"/><path fill="${c[0]}" d="M7 22h66v13H7z"/><path fill="${c[1]}" d="M7 32h66v3H7z"/><path fill="#fff" stroke="${c[1]}" d="M35 22h10v46H35z"/><path fill="#fff" stroke="${c[1]}" stroke-width="2" d="M40 22Q14 22 20 8q8-10 20 14Q52-2 60 8q6 14-20 14z"/></svg>`};
+const muro=()=>{const t=P.total,cols=Math.ceil((t+1)/2),puerta=cols+Math.floor(cols/2),c=[];for(let i=0;i<t;i++){const si=P.f==='fin'||i<P.n||i===P.n&&P.f==='vuelvan';
+    c.push(si?`<div class="ven si">${regalo(i)}<span>${esc(P.hall[i]||'Regalo '+(i+1))}</span></div>`:`<div class="ven ${i===P.n&&P.f==='busca'?'va':'cerr'}"><b>${i===P.n&&P.f==='busca'?'?':i+1}</b></div>`)}
+  c.splice(Math.min(puerta,t),0,'<div class="puerta"></div>');$('muro').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;const h=c.join('');if($('muro').dataset.h!==h){$('muro').dataset.h=h;$('muro').innerHTML=h}};
+const gente=()=>`<p class="gente" id="gente">${!RED?'Aquí irá el código. En esta prueba usa la pestaña Celular.':P.nombres.length?`${P.nombres.length===1?'Conectado':P.nombres.length+' conectados'}: ${esc(P.nombres.join(', '))}`:'Todavía no hay celulares conectados.'}</p>`;
+const lleva=()=>`<div class="lleva">${RED?`<button id="qr" data-a="qr" aria-label="Ampliar el código QR">${qr(enlace())}</button>`:'<div id="qr" class="slab" style="display:grid;place-items:center;color:var(--cafe);font-size:34px">QR</div>'}<div><h2>${P.f==='inicio'?'Entren con el celular':'¿Falta alguien?'}</h2>${gente()}</div></div>`;
+const podio=()=>{const m={};P.hall.forEach(n=>{if(n)m[n]=(m[n]||0)+1});const l=Object.entries(m).sort((a,b)=>b[1]-a[1]);return l.length?`<ol class="podio">${l.map(([n,k])=>`<li><span>${esc(n)}</span><span>${k} ${k===1?'regalo':'regalos'}</span></li>`).join('')}</ol>`:''};
+const cab=()=>`<div class="info"><span>Pista ${P.n+1} de ${P.total}</span><span id="tpo" role="timer" aria-live="off">${reloj()}</span></div>`;
+const pie=(...b)=>`<div class="fila">${b.join('')}<button class="menos" data-a="reini">Empezar de nuevo</button></div>`;
+const pintaB=()=>{let h;const sin=RED&&!conectado?'<p class="red" role="status">Conectando con el servidor. Si estaba dormido, puede tardar un minuto.</p>':'';
+  if(!P){$('panel').innerHTML=`<h1>Carrera de observación</h1>${sin}`;return}
+  if(P.f==='inicio')h=`<h1>¡Feliz cumpleaños, mamá!</h1><p class="sub">Hay ${P.total} regalos escondidos en esta casa. Todos reciben la misma pista y buscan juntos. Quien encuentre el regalo oprime “Listo” y todos vuelven aquí por la siguiente.</p>${sin}${lleva()}<button class="rojo" data-a="empezar" ${P.total?'':'disabled'}>Revelar la primera pista</button><div class="fila"><button class="menos" data-a="org">Organizador</button><button class="menos" data-a="full">Pantalla completa</button></div>`;
+  else if(P.f==='busca')h=`${cab()}${sin}<p class="verso">${esc(P.verso)}</p>${P.ay?`<p class="ayuda"><b>Ayuda:</b> ${esc(P.ayuda)}</p>`:'<div><button data-a="ayuda">Dar una ayuda a todos</button></div>'}${lleva()}${pie('<button class="menos" data-a="listo">Marcar como encontrado</button>','<button class="menos" data-a="atras">Volver atrás</button>')}`;
+  else if(P.f==='vuelvan'){const q=P.hall[P.n],u=P.n===P.total-1;h=`${cab()}${sin}<h1>${q?`¡${esc(q)} encontró el regalo ${P.n+1}!`:`¡Apareció el regalo ${P.n+1}!`}</h1><p class="sub">${u?'Era el último. Esperen a que lleguen todos.':'Los celulares ya avisaron a todos. Cuando estén aquí, revelen la siguiente pista.'}</p><button class="rojo" data-a="siguiente" style="margin-top:auto">${u?'Terminar la carrera':'Revelar la siguiente pista'}</button>${pie('<button class="menos" data-a="atras">Falsa alarma, seguir buscando</button>')}`}
+  else h=`<h1>¡Feliz cumpleaños, mamá!</h1><p class="sub">Encontraron los ${P.total} regalos en <b>${reloj()}</b>. Ahora sí, ¡a destaparlos!</p>${podio()}<div style="margin-top:auto">${pie('<button class="menos" data-a="atras">Volver atrás</button>')}</div>`;
+  if($('panel').dataset.h!==h.replace(/id="tpo".*?<\/span>/,'')){$('panel').dataset.h=h.replace(/id="tpo".*?<\/span>/,'');$('panel').innerHTML=h}
+  muro()};
+$('panel').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;despierta();
+  if(a==='qr'){const u=enlace();$('gran').innerHTML=qr(u);$('url').textContent=u;$('dqr').showModal()}
+  else if(a==='org')RED?$('dorg').showModal():ver('org');
+  else if(a==='full')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+  else if(a==='reini')pregunta('¿Empezar de nuevo?','Se borra el avance de la carrera en todos los celulares. Las pistas se conservan.','Empezar de nuevo',()=>haz({t:'reiniciar',n:undefined}));
+  else{haz({t:a});scrollTo(0,0)}};
+$('cop').onclick=e=>copia(e.currentTarget,enlace());$('ocop').onclick=e=>copia(e.currentTarget,`${base()}#organizador-${sala}-${llave}`);
+
+/* ---------- celular ---------- */
+let seguro=-1,mirar=false,antes='';
+const BAND='<svg class="bandera" viewBox="0 0 120 110" aria-hidden="true"><path fill="#4a2a17" d="M22 6h8v98h-8z"/><path fill="#fff" d="M30 10q22-10 42 0t40 0v46q-20 10-40 0t-42 0z"/><path fill="#12405f" d="M71 18l24 19h-6v18H53V37h-6z"/><path fill="#1b5232" d="M4 104h50v6H4z"/></svg>';
+const pintaC=()=>{let h,c='',t='Carrera de observación';$('cavi').hidden=!RED||conectado||!yo.nombre;
+  if(!yo.nombre||mirar)h=`<h1>¿Cómo te llamas?</h1><p>Tu nombre sale en la pantalla cuando encuentres un regalo.</p><form id="fnom"><input type="text" id="inom" maxlength="18" autocomplete="nickname" aria-label="Tu nombre" value="${esc(yo.nombre||'')}"><button class="rojo">Entrar</button></form>`;
+  else if(!P)h='<h1>Entrando…</h1><p>Espera un momento.</p>';
+  else if(P.f==='inicio')h=`<h1>¡Ya estás dentro, ${esc(yo.nombre)}!</h1><p>Cuando la pantalla principal revele la primera pista, aparecerá aquí.</p><div><button data-b="nombre">Cambiar mi nombre</button></div>`;
+  else if(P.f==='busca'){t=`Pista ${P.n+1} de ${P.total}`;const s=seguro===P.n;h=`<p class="verso">${esc(P.verso)}</p>${P.ay?`<p class="ayuda"><b>Ayuda:</b> ${esc(P.ayuda)}</p>`:''}<div class="fin">${s?'<p><b>¿Ya tienes el regalo en la mano?</b> Se avisa a todos los celulares.</p><button class="rojo" data-b="listo">Sí, avisar a todos</button><button data-b="no">Todavía no</button>':`<button class="rojo" data-b="seguro">¡Listo, lo encontré!</button>${P.ay?'':'<button data-b="ayuda">Pedir una ayuda para todos</button>'}`}</div>`}
+  else if(P.f==='vuelvan'){t=`Pista ${P.n+1} de ${P.total}`;c='vuelve';const q=P.hall[P.n];h=`${BAND}<h1>¡Vuelvan al punto de inicio!</h1><p>${q===yo.nombre?'Encontraste el regalo. Llévalo sin abrirlo.':q?`${esc(q)} encontró el regalo ${P.n+1}.`:`Ya apareció el regalo ${P.n+1}.`} ${P.n===P.total-1?'¡Era el último!':'Allá se revela la siguiente pista.'}</p>`}
+  else{c='feliz';h=`<h1>¡Feliz cumpleaños, mamá!</h1><p>Encontraron los ${P.total} regalos. ¡A destaparlos!</p>${podio()}`}
+  $('cel').className=c;$('ctit').textContent=t;
+  if($('cu').dataset.h!==h){$('cu').dataset.h=h;$('cu').innerHTML=h;if($('fnom'))$('fnom').onsubmit=e=>{e.preventDefault();const n=$('inom').value.trim().slice(0,18);if(!n)return $('inom').focus();yo.nombre=n;mirar=false;pon('carrera3-yo',yo);despierta();if(RED)conecta();else P=J.publica(S,[n]);pinta()}}
+  const k=P&&P.f+P.n;if(k!==antes){if(antes&&yo.nombre&&P?.f!=='inicio'){try{navigator.vibrate?.(P.f==='vuelvan'?[250,100,250,100,500]:[150,80,150])}catch{}scrollTo(0,0)}antes=k}};
+$('cu').onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;
+  if(b==='nombre')mirar=true;else if(b==='seguro')seguro=P.n;else if(b==='no')seguro=-1;else{if(b==='listo')seguro=-1;haz({t:b})}pintaC()};
+
+/* ---------- organizador ---------- */
+let L=null,envT,ab=new Set();
+const textoL=()=>J.activas({lista:L}).map((p,i)=>`${i+1}. ${p.lugar}`).join('\n');
+const manda=ya=>{clearTimeout(envT);envT=setTimeout(()=>{envT=0;haz({t:'lista',lista:L,n:undefined})},ya?0:500)};
+const pintaO=()=>{if(!S){$('oest').textContent='Conectando…';return}
+  const l=J.activas(S),p=l[S.n],F=S.f;
+  $('oest').innerHTML=`${RED&&!conectado?'<p>Sin conexión. Reintentando…</p>':''}${F==='inicio'?`<b>Todo listo para empezar</b><p>${l.length} regalos por esconder.</p>`:F==='fin'?'<b>La carrera terminó</b>':`<b>Pista ${S.n+1}: ${esc(p?.lugar||'')}</b><p>${F==='busca'?'Están buscando.':'Ya lo encontraron. Falta revelar la siguiente.'}</p>`}<div class="fila">${F==='busca'?`${S.ay?'':'<button data-o="ayuda">Dar ayuda</button>'}<button data-o="listo">Marcar encontrado</button>`:F==='vuelvan'?'<button data-o="siguiente">Revelar la siguiente</button><button data-o="atras">Falsa alarma</button>':''}</div>`;
+  if(!envT&&JSON.stringify(L)!==JSON.stringify(S.lista)){L=structuredClone(S.lista);pintaL()}else if($('olis').dataset.f!==String(F==='inicio'))pintaL()};
+const pintaL=()=>{const ed=S.f==='inicio',n=J.activas({lista:L}).length;let k=0;$('olis').dataset.f=ed;
+  $('ocon').textContent=ed?`Se juegan ${n}. Cambia el orden, edita los textos o cambia una pista por otra de reserva.`:'Con la carrera en marcha solo se pueden editar los textos.';
+  $('olis').innerHTML=L.map((p,i)=>`<li class="${p.on?'':'fuera'}" data-i="${i}"><div class="num">${p.on?++k:'—'}</div><div><b>${esc(p.lugar||'Sin nombre')}</b>${p.on?`<p class="verso">${esc(p.verso)}</p>`:'<p>De reserva, no se juega.</p>'}
+    <details ${ab.has(p.id)?'open':''}><summary>Editar</summary><label>Escondite (solo lo ves aquí)<input type="text" id="l${i}" data-k="lugar" maxlength="80" value="${esc(p.lugar)}"></label><label>Pista<textarea id="v${i}" data-k="verso" rows="5" maxlength="500">${esc(p.verso)}</textarea></label><label>Ayuda<textarea id="a${i}" data-k="ayuda" rows="2" maxlength="300">${esc(p.ayuda)}</textarea></label></details>
+    ${ed?`<div class="fila"><button data-m="on">${p.on?'Quitar de la carrera':'Usar esta pista'}</button>${p.on?`<button data-m="-1" ${i?'':'disabled'}>Subir</button><button data-m="1" ${L[i+1]?.on?'':'disabled'}>Bajar</button>`:''}</div>`:''}</div></li>`).join('')};
+$('olis').addEventListener('toggle',e=>{const p=L[e.target.closest('li')?.dataset.i];if(p)e.target.open?ab.add(p.id):ab.delete(p.id)},true);
+$('olis').oninput=e=>{const k=e.target.dataset.k,li=e.target.closest('li');if(!k)return;const p=L[li.dataset.i];p[k]=e.target.value;if(k==='lugar')li.querySelector('b').textContent=p.lugar;if(k==='verso'&&p.on)li.querySelector('.verso').textContent=p.verso;manda()};
+$('olis').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;const i=+e.target.closest('li').dataset.i;
+  if(m==='on')L[i].on=!L[i].on;else[L[i],L[i+ +m]]=[L[i+ +m],L[i]];L=[...L.filter(p=>p.on),...L.filter(p=>!p.on)];pintaL();manda(true)};
+$('org').addEventListener('click',e=>{const b=e.target.closest('[data-o]'),o=b?.dataset.o;if(!o)return;
+  if(o==='copia')copia(b,textoL());
+  else if(o==='nueva'){if(S.f!=='inicio')return;const id='x'+clave(6);ab.add(id);const k=J.activas({lista:L}).length;L.splice(k,0,{id,on:true,lugar:'Nuevo escondite',verso:'Escribe aquí la pista.',ayuda:''});pintaL();manda(true);$('l'+k).focus();$('l'+k).select()}
+  else if(o==='orig'){if(S.f==='inicio')pregunta('¿Volver a las pistas originales?','Se pierden los cambios de texto y de orden.','Volver a las originales',()=>{L=structuredClone(J.PISTAS);pintaL();manda(true)})}
+  else haz({t:o})});
+
+/* ---------- confeti ---------- */
+let cR=0;const confeti=si=>{const c=$('conf');if(!si||matchMedia('(prefers-reduced-motion:reduce)').matches){cancelAnimationFrame(cR);cR=0;c.hidden=true;return}if(cR)return;c.hidden=false;
+  const x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#cf2e26','#2b86bd','#2f7a45','#fff','#8a5530'];
+  const Q=Array.from({length:Math.min(150,W/6+50)},(_,i)=>({x:Math.random()*W,y:-Math.random()*H,v:2+Math.random()*3,a:Math.random()*6,s:8+Math.random()*10,c:col[i%5]}));
+  const f=()=>{x.clearRect(0,0,W,H);for(const p of Q){p.y+=p.v;p.a+=.07;if(p.y>H+20)p.y=-20;x.save();x.translate(p.x+Math.sin(p.a)*14,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}cR=requestAnimationFrame(f)};cR=requestAnimationFrame(f)};
+
+/* ---------- arranque ---------- */
+const pinta=()=>{for(const v of['base','cel','org'])$(v).hidden=v!==vista;vista==='base'?pintaB():vista==='cel'?pintaC():pintaO();confeti(P?.f==='fin'&&vista!=='org')};
+const ver=v=>{vista=v;document.querySelectorAll('#demo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v!=='org')L=null;pinta();scrollTo(0,0)};
+$('demo').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)ver(v)};
+const busca=async()=>{if(self!==top||!location.protocol.startsWith('http'))return;try{const r=await fetch('api/ping');if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();if(j.carrera)RED=j}}catch{}};
+const arranca=()=>{const h=location.hash.slice(1).split('-');yo=lee('carrera3-yo');if(!yo?.pid)yo={pid:clave(20),nombre:''};pon('carrera3-yo',yo);
+  if(!RED){const g=lee('carrera3-demo');S=J.limpia(g||null);P=J.publica(S,yo.nombre?[yo.nombre]:[]);document.body.classList.add('demo');$('demo').hidden=false;ver('base');return}
+  S=P=L=null;llave='';sala=h[1]||'';
+  if(h[0]==='jugar'&&sala){vista='cel';pinta();if(yo.nombre)conecta();return}
+  if((h[0]==='organizador'||h[0]==='pantalla')&&sala&&h[2]){llave=h[2];S=lee('carrera3-'+sala);vista=h[0]==='organizador'?'org':'base'}
+  else{let g=lee('carrera3-host');if(!g?.sala)g={sala:clave(4),clave:clave(14)};pon('carrera3-host',g);sala=g.sala;llave=g.clave;S=J.limpia(lee('carrera3-'+sala));vista='base'}
+  if(S)P=J.publica(S,[]);pinta();conecta()};
+let h0=location.hash;addEventListener('hashchange',()=>{if(location.hash!==h0){h0=location.hash;arranca()}});
+busca().then(arranca);
+// mantiene despierto el servidor gratuito mientras alguien tenga la página abierta
+setInterval(()=>{if(RED)fetch('api/ping').catch(()=>{})},4*60e3);
+}
+</script>
+</body>
+</html>
